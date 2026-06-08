@@ -49,13 +49,25 @@ TEMPLATES = [{'BACKEND': 'django.template.backends.django.DjangoTemplates','DIRS
 WSGI_APPLICATION = 'config.wsgi.application'
 
 USE_SQLITE = config('USE_SQLITE', default=True, cast=bool)
+
 if USE_SQLITE:
-    DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3','NAME': BASE_DIR / 'db.sqlite3'}}
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 else:
-    DATABASE_URL = config('DATABASE_URL')
-    import re
-    m = re.match(r'postgresql://([^:]+):([^@]+)@([^:]+):(\d+)/(.+)', DATABASE_URL)
-    DATABASES = {'default': {'ENGINE': 'django.db.backends.postgresql','USER': m.group(1),'PASSWORD': m.group(2),'HOST': m.group(3),'PORT': m.group(4),'NAME': m.group(5)}}
+    DATABASES = {
+        'default': {
+            'ENGINE':   'django.db.backends.postgresql',
+            'NAME':     config('DB_NAME',     default='livedukaan_db'),
+            'USER':     config('DB_USER',     default='tcagro_live_dukaan'),
+            'PASSWORD': config('DB_PASS',     default=''),
+            'HOST':     config('DB_HOST',     default='localhost'),
+            'PORT':     config('DB_PORT',     default='5432'),
+        }
+    }
 
 AUTH_USER_MODEL = 'accounts.User'
 AUTH_PASSWORD_VALIDATORS = [{'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'}]
@@ -67,7 +79,7 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 MEDIA_URL = config('MEDIA_URL', default='/media/')
-MEDIA_ROOT = BASE_DIR / config('MEDIA_ROOT', default='media')
+MEDIA_ROOT = Path(config('MEDIA_ROOT', default=str(BASE_DIR / 'media')))
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOWED_ORIGINS = config('CORS_ALLOWED_ORIGINS', default='http://localhost:3000', cast=Csv())
